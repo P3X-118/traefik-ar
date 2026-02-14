@@ -90,7 +90,7 @@ traefik_process_extra_arguments_custom: []
 
 # List of systemd services that the Traefik systemd service depends on
 traefik_systemd_required_services_list: "{{ traefik_systemd_required_services_list_default + traefik_systemd_required_services_list_auto + traefik_systemd_required_services_list_custom }}"
-traefik_systemd_required_services_list_default: "{{ [devture_systemd_docker_base_docker_service_name] if devture_systemd_docker_base_docker_service_name else [] }}"
+traefik_systemd_required_services_list_default: "{{ [sysd_docker_service] if sysd_docker_service else [] }}"
 traefik_systemd_required_services_list_auto: []
 traefik_systemd_required_services_list_custom: []
 
@@ -322,10 +322,10 @@ traefik_systemd_healthcheck_interval_seconds: 1
 # The command used for the health check in ExecStartPost.
 # Uses `docker exec` + `wget` (available in Alpine-based Traefik images) to poll /ping.
 traefik_systemd_healthcheck_command: >-
-  {{ devture_systemd_docker_base_host_command_sh }} -c
+  {{ sysd_docker_host_sh }} -c
   'for i in $(seq 1 {{ traefik_systemd_healthcheck_max_retries }}); do
   echo "[Attempt $i/{{ traefik_systemd_healthcheck_max_retries }}] Traefik systemd health check: checking readiness via /ping..";
-  {{ devture_systemd_docker_base_host_command_docker }} exec {{ traefik_identifier }}
+  {{ sysd_docker_host_command }} exec {{ traefik_identifier }}
   wget -q --spider http://127.0.0.1:{{ traefik_config_entrypoint_health_port_in_container }}/ping && echo "[Attempt $i/{{ traefik_systemd_healthcheck_max_retries }}] Traefik systemd health check: passed" && exit 0;
   echo "[Attempt $i/{{ traefik_systemd_healthcheck_max_retries }}] Traefik systemd health check: not ready yet, retrying in {{ traefik_systemd_healthcheck_interval_seconds }}s..";
   sleep {{ traefik_systemd_healthcheck_interval_seconds }};
